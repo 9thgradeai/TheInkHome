@@ -141,7 +141,7 @@ export default function StoriesPage({ stories, loading, error = false, onRetry }
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {matches.slice(0, visible).map((match, index) => (
                 <Reveal key={match.story.slug} delay={Math.min((index % 3) * 0.05, 0.15)} className="h-full">
-                  <StoryCard story={match.story} />
+                  <StoryCard story={match.story} priority={index === 0} />
                 </Reveal>
               ))}
             </div>

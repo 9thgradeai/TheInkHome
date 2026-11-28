@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "npm run start",
+      "startServerCommand": "NODE_ENV=production npm run start",
       "startServerReadyPattern": "ready in|listening|Server running|The Ink Home server running",
       "url": ["http://localhost:3000/", "http://localhost:3000/stories"],
       "numberOfRuns": 1

@@ -10,6 +10,8 @@ interface StoryCardProps {
   /** Larger type scale, used for the lead position in a grid. */
   emphasis?: boolean;
   className?: string;
+  /** Marks the card as critical (e.g. the first/lead card) for LCP budgeting. */
+  priority?: boolean;
 }
 
 function Kicker({ story }: { story: Story }) {
@@ -24,7 +26,7 @@ function Kicker({ story }: { story: Story }) {
 }
 
 /** A story presented as an editorial card: image, kicker, headline, standfirst. */
-export function StoryCard({ story, emphasis = false, className = "" }: StoryCardProps) {
+export function StoryCard({ story, emphasis = false, className = "", priority = false }: StoryCardProps) {
   const navigate = useNavigate();
   const excerpt = stripHtml(story.description || story.content).slice(0, emphasis ? 220 : 160);
 
@@ -42,6 +44,7 @@ export function StoryCard({ story, emphasis = false, className = "" }: StoryCard
             alt={story.title}
             seed={story.title}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            priority={priority}
             className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
           />
         </div>
