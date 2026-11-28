@@ -10,6 +10,7 @@ const COLUMNS = [
       { label: "Writers", path: "/writers" },
       { label: "Reading list", path: "/saved" },
       { label: "About", path: "/about" },
+      { label: "Contact", path: "/contact" },
     ],
   },
   {

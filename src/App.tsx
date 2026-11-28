@@ -12,6 +12,7 @@ const HomePage = lazy(() => import("./pages/HomePage"));
 const StoriesPage = lazy(() => import("./pages/StoriesPage"));
 const WritersPage = lazy(() => import("./pages/WritersPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const AuthorPage = lazy(() => import("./pages/AuthorPage"));
 const ReadingListPage = lazy(() => import("./pages/ReadingListPage"));
@@ -282,6 +283,10 @@ function AppShell() {
             ) : currentPath === "/desk" ? (
               <Page>
                 <DeskPage />
+              </Page>
+            ) : currentPath === "/contact" ? (
+              <Page>
+                <ContactPage />
               </Page>
             ) : currentPath === "/about" ? (
               <Page>

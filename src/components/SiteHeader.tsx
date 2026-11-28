@@ -10,6 +10,7 @@ const LINKS = [
   { label: "Writers", href: "/writers" },
   { label: "The Desk", href: "/desk" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function SiteHeader() {
