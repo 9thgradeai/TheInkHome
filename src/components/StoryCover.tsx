@@ -10,6 +10,24 @@ interface StoryCoverProps {
   priority?: boolean;
 }
 
+/** Build a responsive `srcset` for Unsplash covers (width overrides the base). */
+function buildCoverSrcSet(src: string): string | undefined {
+  try {
+    const url = new URL(src);
+    if (url.hostname !== "images.unsplash.com") return undefined;
+    const widths = [480, 768, 960, 1200, 1600];
+    return widths
+      .map((width) => {
+        const variant = new URL(url);
+        variant.searchParams.set("w", String(width));
+        return `${variant.toString()} ${width}w`;
+      })
+      .join(", ");
+  } catch {
+    return undefined;
+  }
+}
+
 /** Warm, theme-aware washes used when a story has no usable cover image. */
 const WASHES = [
   "linear-gradient(145deg, color-mix(in srgb, var(--accent) 55%, var(--sunken)) 0%, var(--sunken) 70%)",
@@ -27,6 +45,8 @@ export default function StoryCover({
   priority,
 }: StoryCoverProps) {
   const [failed, setFailed] = useState(false);
+  const srcSet = src ? buildCoverSrcSet(src) : undefined;
+  const resolvedSizes = sizes ?? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
   if (!src || failed) {
     return (
@@ -51,7 +71,8 @@ export default function StoryCover({
     <img
       src={src}
       alt={alt}
-      sizes={sizes}
+      srcSet={srcSet}
+      sizes={resolvedSizes}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       referrerPolicy="no-referrer"

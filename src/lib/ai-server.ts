@@ -1,5 +1,6 @@
 import { AIRequestSchema, type AIRequest } from "./validation.js";
 import { buildSystemPrompt, type AIContext } from "./knowledge.js";
+import { incrementWindow } from "./redis.js";
 
 /**
  * Shared Ink Assistant backend used by both the Express server (`server.ts`)
@@ -18,8 +19,8 @@ const RATE_MAX_PER_WINDOW = 10;
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
 
-/** Fixed-window per-IP limiter. In-memory: correct per instance, best-effort across instances. */
-export function checkRateLimit(ip: string): boolean {
+/** In-memory fixed-window per-IP limiter. Used when Redis is not configured. */
+function checkRateLimitMemory(ip: string): boolean {
   const now = Date.now();
   const bucket = buckets.get(ip);
 
@@ -37,10 +38,32 @@ export function checkRateLimit(ip: string): boolean {
   return bucket.count <= RATE_MAX_PER_WINDOW;
 }
 
+/**
+ * Per-IP limiter. Prefers the shared Redis counter (correct across serverless
+ * instances) and falls back to the in-process bucket when Redis is absent.
+ */
+export async function checkRateLimit(ip: string): Promise<boolean> {
+  const distributed = await incrementWindow(`ai:${ip}`, RATE_WINDOW_MS / 1000);
+  if (distributed) return distributed.count <= RATE_MAX_PER_WINDOW;
+  return checkRateLimitMemory(ip);
+}
+
 export function getClientIp(headers: Record<string, string | string[] | undefined>, fallback = "unknown"): string {
+  // `x-real-ip` is set by the platform (Vercel) and cannot be spoofed by the
+  // client, so prefer it. `x-forwarded-for` is a fallback for self-hosting; we
+  // take its right-most value because proxies append the real peer to the end,
+  // which stops a client from smuggling an arbitrary left-most address through.
+  const realIp = headers["x-real-ip"];
+  const realRaw = Array.isArray(realIp) ? realIp[0] : realIp;
+  if (realRaw) return realRaw.trim() || fallback;
+
   const forwarded = headers["x-forwarded-for"];
-  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-  if (raw) return raw.split(",")[0].trim() || fallback;
+  const raw = Array.isArray(forwarded) ? forwarded[forwarded.length - 1] : forwarded;
+  if (raw) {
+    const parts = raw.split(",").map((part) => part.trim()).filter(Boolean);
+    const last = parts[parts.length - 1];
+    if (last) return last;
+  }
   return fallback;
 }
 
@@ -58,7 +81,7 @@ export async function runInkAssistant(params: {
   body: unknown;
   ip: string;
 }): Promise<AiResult> {
-  if (!checkRateLimit(params.ip)) {
+  if (!(await checkRateLimit(params.ip))) {
     return { status: 429, body: { error: "Too many requests. Please try again in a minute." } };
   }
 

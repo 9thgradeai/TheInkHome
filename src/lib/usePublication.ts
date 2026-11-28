@@ -43,7 +43,10 @@ function readCache(): Story[] | null {
     if (!raw || Date.now() - cachedAt > CACHE_TTL) return null;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) return null;
-    return parsed.slice(0, MAX_STORIES);
+    // Slim the persisted snapshot: metadata only, no article bodies. Full
+    // content lives in memory after a successful fetch and is re-fetched when
+    // needed, which keeps localStorage safely under quota.
+    return parsed.slice(0, MAX_STORIES).map((story) => ({ ...story, content: "" }));
   } catch {
     return null;
   }
@@ -51,7 +54,7 @@ function readCache(): Story[] | null {
 
 function writeCache(stories: Story[]): void {
   try {
-    window.localStorage.setItem(STORY_CACHE_KEY, JSON.stringify(stories));
+    window.localStorage.setItem(STORY_CACHE_KEY, JSON.stringify(stories.map((story) => ({ ...story, content: "" }))));
     window.localStorage.setItem(STORY_CACHE_TIME, String(Date.now()));
   } catch {
     /* storage full or blocked — the in-memory state still holds */

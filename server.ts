@@ -15,8 +15,17 @@ import {
 import { FALLBACK_ABOUT } from "./src/data/fallbackAbout.ts";
 import { runInkAssistant, getClientIp } from "./src/lib/ai-server.ts";
 import { buildSitemap } from "./src/lib/sitemap.ts";
+import { buildHealthReport, isHealthAuthorized } from "./src/lib/health.ts";
+import { loadEnv } from "./src/lib/env.ts";
 
 dotenv.config();
+
+try {
+  loadEnv();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+}
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -325,7 +334,14 @@ async function startServer(): Promise<void> {
           scriptSrc: isProduction ? ["'self'"] : ["'self'", "'unsafe-inline'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           fontSrc: ["'self'", "data:"],
-          imgSrc: ["'self'", "data:", "https:", "blob:"],
+          imgSrc: [
+            "'self'",
+            "data:",
+            "blob:",
+            "https://images.unsplash.com",
+            "https://cdn-images-1.medium.com",
+            "https://miro.medium.com",
+          ],
           connectSrc: ["'self'"],
           mediaSrc: ["'self'", "https:"],
           objectSrc: ["'none'"],
@@ -369,15 +385,21 @@ async function startServer(): Promise<void> {
   });
   app.use("/api/", apiLimiter);
 
-  app.get("/api/health", (_req, res) => {
+  app.get("/api/health", (req, res) => {
     res.set("Cache-Control", "no-store");
     const cached = getCachedPublication();
-    return res.status(200).json({
-      status: "ok",
-      uptime: process.uptime(),
-      stories: cached?.stories.length ?? 0,
-      lastSync: cached?.fetchedAt ? new Date(cached.fetchedAt).toISOString() : null,
-    });
+    const detailed = isHealthAuthorized(req.headers as Record<string, string | string[] | undefined>);
+    return res.status(200).json(
+      buildHealthReport(
+        {
+          stories: cached?.stories.length ?? 0,
+          lastSync: cached?.fetchedAt ? new Date(cached.fetchedAt).toISOString() : null,
+          uptimeSeconds: process.uptime(),
+          memory: process.memoryUsage(),
+        },
+        detailed,
+      ),
+    );
   });
 
   app.get("/api/stories", async (_req, res) => {

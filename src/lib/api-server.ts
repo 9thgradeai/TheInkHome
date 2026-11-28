@@ -1,5 +1,7 @@
 import type { Story } from "../types.js";
 import { FALLBACK_STORIES } from "../data/fallbackStories.js";
+import { cacheGet, cacheSet } from "./redis.js";
+import { XMLParser } from "fast-xml-parser";
 
 /**
  * Server-side content pipeline for The Ink Home.
@@ -18,6 +20,7 @@ export const PUBLICATION_FEED = "https://medium.com/feed/the-ink-home";
 export const MAX_STORIES = 50;
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
+const REDIS_CACHE_KEY = "publication:stories:v1";
 const SNAPSHOT_RETRY_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
 const RSS2JSON_TIMEOUT_MS = 8000;
@@ -107,54 +110,58 @@ async function fetchWithTimeout(url: string, timeout = FETCH_TIMEOUT_MS): Promis
 
 /**
  * Parses a Medium RSS document into normalized stories.
- * Regex-based on purpose: it is dependency-free, deterministic and safe to run
- * inside a short-lived serverless function.
+ *
+ * Uses fast-xml-parser (namespace-aware, handles CDATA and malformed markup)
+ * rather than hand-rolled regex, which is both safer and easier to maintain.
  */
+const rssParser = new XMLParser({
+  ignoreAttributes: false,
+  removeNSPrefix: true,
+  trimValues: true,
+  parseTagValue: false,
+  isArray: (name) => name === "item" || name === "category",
+});
+
+function asText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+  if (value && typeof value === "object" && "#text" in (value as Record<string, unknown>)) {
+    return asText((value as Record<string, unknown>)["#text"]);
+  }
+  return "";
+}
+
 export function parseMediumRSS(xmlText: string): Story[] {
-  const items: Story[] = [];
-  const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-  let match: RegExpExecArray | null;
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = rssParser.parse(xmlText) as Record<string, unknown>;
+  } catch {
+    return [];
+  }
 
-  while ((match = itemRegex.exec(xmlText)) !== null) {
-    const itemContent = match[1];
+  const channel = (parsed?.rss as Record<string, unknown>)?.channel as Record<string, unknown> | undefined;
+  const rawItems = channel?.item;
+  const items = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
 
-    const titleMatch = itemContent.match(
-      /<title>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/title>/,
-    );
-    const title = ((titleMatch?.[1] || titleMatch?.[2] || "") as string).trim() || "Untitled Story";
+  return items.map((raw): Story => {
+    const item = raw as Record<string, unknown>;
+    const title = asText(item.title).trim() || "Untitled Story";
+    const link = asText(item.link).trim();
 
-    const linkMatch = itemContent.match(
-      /<link>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/link>/,
-    );
-    const link = ((linkMatch?.[1] || linkMatch?.[2] || "") as string).trim();
-
-    const creatorMatch =
-      itemContent.match(/<dc:creator>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/dc:creator>/) ||
-      itemContent.match(/<creator>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/creator>/);
-    const author = ((creatorMatch?.[1] || creatorMatch?.[2] || "") as string).trim() || "The Ink Home";
-
-    const pubDateMatch = itemContent.match(
-      /<pubDate>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/pubDate>/,
-    );
-    const pubDate =
-      ((pubDateMatch?.[1] || pubDateMatch?.[2] || "") as string).trim() || new Date().toUTCString();
-
+    const categoryValue = item.category;
+    const categoryList = Array.isArray(categoryValue) ? categoryValue : categoryValue ? [categoryValue] : [];
     const categories: string[] = [];
-    const categoryRegex = /<category>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/category>/g;
-    let catMatch: RegExpExecArray | null;
-    while ((catMatch = categoryRegex.exec(itemContent)) !== null) {
-      const value = ((catMatch[1] || catMatch[2] || "") as string).trim();
+    for (const entry of categoryList) {
+      const value = asText(entry).trim();
       if (value && !categories.includes(value)) categories.push(value);
     }
     if (categories.length === 0) categories.push("Editorial");
 
-    const contentMatch =
-      itemContent.match(
-        /<content:encoded>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([\s\S]*?))<\/content:encoded>/,
-      ) || itemContent.match(/<description>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([\s\S]*?))<\/description>/);
-    const content = ((contentMatch?.[1] || contentMatch?.[2] || "") as string).trim();
+    const content = asText(item.encoded).trim() || asText(item.description).trim();
+    const author = asText(item.creator).trim() || "The Ink Home";
+    const pubDate = asText(item.pubDate).trim() || new Date().toUTCString();
 
-    items.push({
+    return {
       title,
       link,
       author,
@@ -166,14 +173,12 @@ export function parseMediumRSS(xmlText: string): Story[] {
       cover: pickCover(title, content),
       slug: slugFromLink(link, title),
       avatar: "",
-    });
-  }
-
-  return items;
+    };
+  });
 }
 
 /** Normalizes an rss2json.com item payload into the same Story shape. */
-export function transformRSSItems(items: any[]): Story[] {
+export function transformRSSItems(items: unknown): Story[] {
   return (Array.isArray(items) ? items : []).map((item: any): Story => {
     const content = item?.content || item?.description || "";
     const title = item?.title || "Untitled Story";
@@ -363,6 +368,17 @@ export async function getPublicationStories(options: { force?: boolean } = {}): 
     return { stories: cache.stories, source: cache.source };
   }
 
+  // Cross-instance cache: on a cold serverless instance this restores the last
+  // good snapshot without hitting Medium, and shares fresh results between
+  // concurrent instances.
+  if (!options.force) {
+    const shared = await cacheGet<CacheEntry>(REDIS_CACHE_KEY);
+    if (shared && Array.isArray(shared.stories) && shared.stories.length > 0) {
+      cache = shared;
+      return { stories: shared.stories, source: shared.source };
+    }
+  }
+
   if (!inFlight) {
     inFlight = loadFeed()
       .then((entry) => {
@@ -371,6 +387,9 @@ export async function getPublicationStories(options: { force?: boolean } = {}): 
           // soon instead of pinning the fallback for the full cache window.
           const ageShift = entry.source === "snapshot" ? CACHE_TTL_MS - SNAPSHOT_RETRY_MS : 0;
           cache = { ...entry, fetchedAt: Date.now() - ageShift };
+          if (entry.source !== "snapshot") {
+            void cacheSet(REDIS_CACHE_KEY, cache, Math.floor(CACHE_TTL_MS / 1000));
+          }
         }
         return entry;
       })

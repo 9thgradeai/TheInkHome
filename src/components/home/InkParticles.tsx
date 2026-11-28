@@ -15,6 +15,8 @@ export default function InkParticles({ className = "" }: { className?: string })
     if (!canvas) return;
     const context = canvas.getContext("2d");
     if (!context) return;
+    const el = canvas;
+    const ctx = context;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
@@ -34,7 +36,7 @@ export default function InkParticles({ className = "" }: { className?: string })
       height = Math.max(1, Math.floor(rect.height));
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     const seed = () => {
@@ -78,8 +80,8 @@ export default function InkParticles({ className = "" }: { className?: string })
         return;
       }
       const t = (now - start) / 1000;
-      context.clearRect(0, 0, width, height);
-      const accent = getComputedStyle(canvas).getPropertyValue("--accent").trim() || "#d8a13c";
+      ctx.clearRect(0, 0, width, height);
+      const accent = getComputedStyle(el).getPropertyValue("--accent").trim() || "#d8a13c";
 
       for (const particle of particles) {
         particle.x += particle.vx + Math.sin(t * 0.6 + particle.phase) * 0.05;
@@ -90,13 +92,13 @@ export default function InkParticles({ className = "" }: { className?: string })
         if (particle.y < -8) particle.y = height + 8;
         if (particle.y > height + 8) particle.y = -8;
 
-        context.beginPath();
-        context.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
-        context.fillStyle = accent;
-        context.globalAlpha = particle.a * (0.7 + 0.3 * Math.sin(t + particle.phase));
-        context.fill();
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = particle.a * (0.7 + 0.3 * Math.sin(t + particle.phase));
+        ctx.fill();
       }
-      context.globalAlpha = 1;
+      ctx.globalAlpha = 1;
       rafId = requestAnimationFrame(tick);
     }
     rafId = requestAnimationFrame(tick);

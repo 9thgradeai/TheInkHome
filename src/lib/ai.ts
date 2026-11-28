@@ -72,7 +72,7 @@ export async function askAI(
     if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
       const timeoutMsg = "Request timed out. Please try again.";
       onError?.(timeoutMsg);
-      throw new Error(timeoutMsg);
+      throw new Error(timeoutMsg, { cause: err });
     }
     const message = err instanceof Error ? err.message : "Unable to reach the assistant.";
     if (!message.includes("assistant")) onError?.(message);
