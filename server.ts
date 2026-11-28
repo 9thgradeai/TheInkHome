@@ -342,17 +342,19 @@ async function startServer(): Promise<void> {
   );
 
   const requestLogger: express.RequestHandler = (req, res, next) => {
+    const requestId = (req.headers["x-request-id"] as string) || `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    (req as express.Request & { requestId?: string }).requestId = requestId;
+    res.setHeader("x-request-id", requestId);
     const start = Date.now();
     res.on("finish", () => {
       const duration = Date.now() - start;
-      if (!isProduction) {
-        logger.info("Request completed", {
-          method: req.method,
-          url: req.originalUrl,
-          status: res.statusCode,
-          duration_ms: duration,
-        });
-      }
+      logger.info("Request completed", {
+        requestId,
+        method: req.method,
+        url: req.originalUrl,
+        status: res.statusCode,
+        duration_ms: duration,
+      });
     });
     next();
   };
