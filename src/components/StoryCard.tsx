@@ -20,32 +20,41 @@ function Kicker({ story }: { story: Story }) {
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
       {topic && <span className="text-accent-ink">{topic}</span>}
       {topic && <span aria-hidden="true">·</span>}
-      <time dateTime={new Date(story.pubDate).toISOString()}>{formatDate(story.pubDate, "short")}</time>
+      <time dateTime={new Date(story.pubDate).toISOString()}>
+        {formatDate(story.pubDate, "short")}
+      </time>
     </div>
   );
 }
 
 /** A story presented as an editorial card: image, kicker, headline, standfirst. */
-export function StoryCard({ story, emphasis = false, className = "", priority = false }: StoryCardProps) {
+export function StoryCard({
+  story,
+  emphasis = false,
+  className = "",
+  priority = false,
+}: StoryCardProps) {
   const navigate = useNavigate();
   const excerpt = stripHtml(story.description || story.content).slice(0, emphasis ? 220 : 160);
 
   return (
-    <article className={`group flex h-full flex-col ${className}`}>
+    <article
+      className={`group flex h-full flex-col transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 ${className}`}
+    >
       <button
         type="button"
         onClick={() => navigate(`/story/${encodeURIComponent(story.slug)}`)}
         className="text-left focus-visible:outline-none"
         aria-label={`Read ${story.title}`}
       >
-        <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-sunken">
+        <div data-depth className="relative aspect-[16/10] overflow-hidden rounded-xl bg-sunken">
           <StoryCover
             src={story.cover}
             alt={story.title}
             seed={story.title}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             priority={priority}
-            className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+            className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] depth-media"
           />
         </div>
       </button>
@@ -67,7 +76,9 @@ export function StoryCard({ story, emphasis = false, className = "", priority = 
         </h3>
 
         {excerpt && (
-          <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-soft line-clamp-3">{excerpt}</p>
+          <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-soft line-clamp-3">
+            {excerpt}
+          </p>
         )}
 
         <div className="mt-auto flex items-center gap-2.5 pt-4 text-[12.5px] text-ink-faint">

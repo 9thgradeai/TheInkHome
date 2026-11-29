@@ -1,15 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  Check,
-  Copy,
-  Download,
-  FileText,
-  PenLine,
-  Plus,
-  Trash2,
-} from "lucide-react";
-import Reveal from "../components/ui/Reveal";
+import { ArrowLeft, Check, Copy, Download, FileText, PenLine, Plus, Trash2 } from "lucide-react";
 import {
   createDraft,
   deleteDraft,
@@ -22,7 +12,9 @@ import {
   wordCount,
   type Draft,
 } from "../lib/drafts";
+import { motion } from "motion/react";
 import { useNavigate } from "../router";
+import { EASE } from "../lib/motion";
 
 function formatUpdated(timestamp: number): string {
   const delta = Date.now() - timestamp;
@@ -185,9 +177,9 @@ export default function DeskPage() {
                 Write it before you send it.
               </h1>
               <p className="mt-4 max-w-[56ch] text-[15.5px] leading-relaxed text-ink-soft">
-                A quiet, local workspace for drafting essays and pitches. Drafts stay in this browser —
-                export them before you clear site data. Nothing is uploaded, and nothing is published
-                from here.
+                A quiet, local workspace for drafting essays and pitches. Drafts stay in this
+                browser — export them before you clear site data. Nothing is uploaded, and nothing
+                is published from here.
               </p>
             </div>
             <button type="button" onClick={startNew} className="btn btn-solid shrink-0">
@@ -246,7 +238,13 @@ export default function DeskPage() {
 
           <div className="min-w-0">
             {active ? (
-              <Reveal>
+              <motion.div
+                key={active.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12, transition: { duration: 0.14 } }}
+                transition={{ duration: 0.3, ease: EASE }}
+              >
                 <div className="overflow-hidden rounded-2xl border border-line bg-raised">
                   <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
@@ -257,7 +255,11 @@ export default function DeskPage() {
                     </span>
                     <div className="ml-auto flex flex-wrap items-center gap-2">
                       <button type="button" onClick={copyRichText} className="btn btn-outline">
-                        {copied ? <Check className="h-4 w-4 text-accent-ink" /> : <Copy className="h-4 w-4" />}
+                        {copied ? (
+                          <Check className="h-4 w-4 text-accent-ink" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
                         {copied ? "Copied" : "Copy"}
                       </button>
                       <button type="button" onClick={downloadMarkdown} className="btn btn-outline">
@@ -309,7 +311,7 @@ export default function DeskPage() {
                     <span className="ml-auto">Stored in this browser only</span>
                   </div>
                 </div>
-              </Reveal>
+              </motion.div>
             ) : (
               <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong px-6 text-center">
                 <PenLine className="h-6 w-6 text-ink-faint" aria-hidden="true" />
@@ -317,8 +319,8 @@ export default function DeskPage() {
                   The page is clean and waiting.
                 </p>
                 <p className="mt-2 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
-                  Drafts are private to this device. When something is ready, export it as Markdown and
-                  send it to the editors.
+                  Drafts are private to this device. When something is ready, export it as Markdown
+                  and send it to the editors.
                 </p>
                 <button type="button" onClick={startNew} className="btn btn-solid mt-5">
                   <Plus className="h-4 w-4" aria-hidden="true" /> Start a draft
@@ -327,8 +329,8 @@ export default function DeskPage() {
             )}
 
             <div className="mt-6 rounded-2xl border border-line bg-sunken p-5 text-[13.5px] leading-relaxed text-ink-soft">
-              <strong className="font-semibold text-ink">How to submit.</strong> Export your draft as
-              Markdown, then email it with a short introduction to{" "}
+              <strong className="font-semibold text-ink">How to submit.</strong> Export your draft
+              as Markdown, then email it with a short introduction to{" "}
               <a
                 href="mailto:hello@theinkhome.com"
                 className="text-ink underline decoration-accent underline-offset-4"

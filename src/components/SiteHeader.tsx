@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { EASE, PILL_SPRING } from "../lib/motion";
 import { Bookmark, Menu, Moon, Sun, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { useNavigate, usePath } from "../router";
@@ -13,10 +14,17 @@ const LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
+/** Mobile drawer items slide in one after another, like a deck of cards. */
+const MOBILE_ITEM = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
+} as const;
+
 export default function SiteHeader() {
   const navigate = useNavigate();
   const path = usePath();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [theme, setThemeState] = useState<ThemeName>("paper");
   const menuRef = useRef<HTMLDivElement>(null);
@@ -41,7 +49,7 @@ export default function SiteHeader() {
         const node = menuRef.current;
         if (!node) return;
         const focusables = Array.from(
-          node.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+          node.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
         ).filter((el) => el.offsetParent !== null);
         if (focusables.length === 0) return;
         const first = focusables[0];
@@ -95,7 +103,11 @@ export default function SiteHeader() {
         <div className="shell flex h-16 items-center justify-between gap-4 sm:h-[72px]">
           <Logo />
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-1 md:flex"
+            onMouseLeave={() => setHovered(null)}
+          >
             {LINKS.map((link) => (
               <a
                 key={link.href}
@@ -104,20 +116,29 @@ export default function SiteHeader() {
                   event.preventDefault();
                   go(link.href);
                 }}
+                onMouseEnter={() => setHovered(link.href)}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={`relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors ${
-                  isActive(link.href)
-                    ? "text-ink"
-                    : "text-ink-soft hover:text-ink"
+                  isActive(link.href) ? "text-ink" : "text-ink-soft hover:text-ink"
                 }`}
               >
-                {link.label}
-                {isActive(link.href) && (
-                  <span
+                {hovered === link.href && (
+                  <motion.span
+                    layoutId="nav-hover"
                     aria-hidden="true"
+                    transition={PILL_SPRING}
+                    className="absolute inset-0 rounded-full bg-ink/6"
+                  />
+                )}
+                {isActive(link.href) && (
+                  <motion.span
+                    layoutId="nav-active"
+                    aria-hidden="true"
+                    transition={PILL_SPRING}
                     className="absolute inset-x-3.5 -bottom-0.5 h-px bg-accent"
                   />
                 )}
+                <span className="relative">{link.label}</span>
               </a>
             ))}
           </nav>
@@ -126,10 +147,22 @@ export default function SiteHeader() {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === "paper" ? "Switch to night reading theme" : "Switch to paper reading theme"}
+              aria-label={
+                theme === "paper"
+                  ? "Switch to night reading theme"
+                  : "Switch to paper reading theme"
+              }
               className="flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-ink-soft transition-colors hover:border-line hover:text-ink"
             >
-              {theme === "paper" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              <motion.span
+                key={theme}
+                initial={{ rotate: -80, opacity: 0.4 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                transition={{ duration: 0.5, ease: EASE }}
+                className="flex"
+              >
+                {theme === "paper" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              </motion.span>
             </button>
 
             <a
@@ -184,32 +217,43 @@ export default function SiteHeader() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <nav aria-label="Mobile" className="flex flex-col border-t border-line">
+            <motion.nav
+              aria-label="Mobile"
+              className="flex flex-col border-t border-line"
+              initial="hidden"
+              animate="show"
+              variants={{
+                hidden: {},
+                show: { transition: { staggerChildren: 0.05, delayChildren: 0.08 } },
+              }}
+            >
               {LINKS.map((link) => (
-                <button
+                <motion.button
                   key={link.href}
                   type="button"
                   onClick={() => go(link.href)}
                   aria-current={isActive(link.href) ? "page" : undefined}
+                  variants={MOBILE_ITEM}
                   className="flex items-center justify-between border-b border-line py-5 text-left"
                 >
                   <span className="font-display text-2xl font-semibold text-ink">{link.label}</span>
                   <span aria-hidden="true" className="text-ink-faint">
                     →
                   </span>
-                </button>
+                </motion.button>
               ))}
-              <button
+              <motion.button
                 type="button"
                 onClick={() => go("/saved")}
+                variants={MOBILE_ITEM}
                 className="flex items-center justify-between border-b border-line py-5 text-left"
               >
                 <span className="font-display text-2xl font-semibold text-ink">Reading list</span>
                 <span aria-hidden="true" className="text-ink-faint">
                   →
                 </span>
-              </button>
-            </nav>
+              </motion.button>
+            </motion.nav>
 
             <a
               href="https://medium.com/the-ink-home"
@@ -219,7 +263,11 @@ export default function SiteHeader() {
             >
               Follow on Medium
             </a>
-            <button type="button" onClick={() => go("/desk")} className="btn btn-accent mt-3 w-full">
+            <button
+              type="button"
+              onClick={() => go("/desk")}
+              className="btn btn-accent mt-3 w-full"
+            >
               Start writing
             </button>
           </motion.div>

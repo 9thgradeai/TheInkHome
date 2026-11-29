@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { ArrowRight, RefreshCw, Search, X } from "lucide-react";
 import type { Story } from "../../types";
 import { searchStories } from "../../lib/search";
 import { useNavigate } from "../../router";
+import { PILL_SPRING } from "../../lib/motion";
 import StoryCard from "../StoryCard";
 import { EmptyState, ErrorState } from "../ui/States";
 import Reveal from "../ui/Reveal";
@@ -84,7 +86,11 @@ export default function LatestSection({
                 loading ? "animate-pulse bg-ink-faint" : error ? "bg-[#b3462f]" : "bg-accent"
               }`}
             />
-            {loading ? "Syncing the archive…" : error ? "Showing the last saved archive" : `${matches.length} ${matches.length === 1 ? "story" : "stories"}`}
+            {loading
+              ? "Syncing the archive…"
+              : error
+                ? "Showing the last saved archive"
+                : `${matches.length} ${matches.length === 1 ? "story" : "stories"}`}
           </p>
         </Reveal>
 
@@ -99,11 +105,19 @@ export default function LatestSection({
                 <button
                   key={tag}
                   type="button"
-                  className="chip"
+                  className="chip relative"
                   aria-pressed={category === tag}
                   onClick={() => onCategory(tag)}
                 >
-                  {tag}
+                  {category === tag && (
+                    <motion.span
+                      layoutId="topic-pill"
+                      aria-hidden="true"
+                      transition={PILL_SPRING}
+                      className="absolute inset-0 rounded-full bg-ink"
+                    />
+                  )}
+                  <span className="relative">{tag}</span>
                 </button>
               ))}
             </div>
@@ -165,7 +179,11 @@ export default function LatestSection({
             {rest.length > 0 && (
               <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.slice(0, visible).map((match, index) => (
-                  <Reveal key={match.story.slug} delay={Math.min((index % 3) * 0.05, 0.15)} className="h-full">
+                  <Reveal
+                    key={match.story.slug}
+                    delay={Math.min((index % 3) * 0.05, 0.15)}
+                    className="h-full"
+                  >
                     <StoryCard story={match.story} />
                   </Reveal>
                 ))}
@@ -194,7 +212,11 @@ export default function LatestSection({
             )}
 
             <div className="mt-10 flex justify-center">
-              <button type="button" onClick={() => navigate("/stories")} className="btn btn-quiet group">
+              <button
+                type="button"
+                onClick={() => navigate("/stories")}
+                className="btn btn-quiet group"
+              >
                 Open the full archive
                 <ArrowRight
                   aria-hidden="true"
@@ -206,10 +228,17 @@ export default function LatestSection({
         )}
 
         {error && stories.length > 0 && (
-          <p role="status" className="mt-8 flex items-center justify-center gap-2 text-[13px] text-ink-faint">
+          <p
+            role="status"
+            className="mt-8 flex items-center justify-center gap-2 text-[13px] text-ink-faint"
+          >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Live sync failed — you are reading the last saved archive.
-            <button type="button" onClick={onRetry} className="underline decoration-accent underline-offset-4 hover:text-ink">
+            <button
+              type="button"
+              onClick={onRetry}
+              className="underline decoration-accent underline-offset-4 hover:text-ink"
+            >
               Retry
             </button>
           </p>

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { Feather, Search, X } from "lucide-react";
 import { StoryCard } from "../components/StoryCard";
 import { EmptyState, ErrorState } from "../components/ui/States";
 import Reveal from "../components/ui/Reveal";
 import type { Story } from "../types";
 import { searchStories, topicsFrom } from "../lib/search";
+import { PILL_SPRING } from "../lib/motion";
 
 interface StoriesPageProps {
   stories: Story[];
@@ -21,7 +23,12 @@ function readParams(): { query: string; tag: string } {
   };
 }
 
-export default function StoriesPage({ stories, loading, error = false, onRetry }: StoriesPageProps) {
+export default function StoriesPage({
+  stories,
+  loading,
+  error = false,
+  onRetry,
+}: StoriesPageProps) {
   const [initial] = useState(readParams);
   const [query, setQuery] = useState(initial.query);
   const [category, setCategory] = useState(initial.tag);
@@ -39,7 +46,10 @@ export default function StoriesPage({ stories, loading, error = false, onRetry }
   }, [query, category]);
 
   const topics = useMemo(() => topicsFrom(stories, 14), [stories]);
-  const matches = useMemo(() => searchStories(stories, query, { category }), [stories, query, category]);
+  const matches = useMemo(
+    () => searchStories(stories, query, { category }),
+    [stories, query, category],
+  );
 
   useEffect(() => setVisible(24), [query, category]);
 
@@ -70,7 +80,9 @@ export default function StoriesPage({ stories, loading, error = false, onRetry }
               </p>
             </div>
             <p aria-live="polite" className="shrink-0 text-[13px] text-ink-faint">
-              {showSkeleton ? "Syncing…" : `${matches.length} ${matches.length === 1 ? "story" : "stories"}`}
+              {showSkeleton
+                ? "Syncing…"
+                : `${matches.length} ${matches.length === 1 ? "story" : "stories"}`}
             </p>
           </div>
         </header>
@@ -81,11 +93,19 @@ export default function StoriesPage({ stories, loading, error = false, onRetry }
               <button
                 key={tag}
                 type="button"
-                className="chip"
+                className="chip relative"
                 aria-pressed={category === tag}
                 onClick={() => setCategory(tag)}
               >
-                {tag}
+                {category === tag && (
+                  <motion.span
+                    layoutId="topic-pill"
+                    aria-hidden="true"
+                    transition={PILL_SPRING}
+                    className="absolute inset-0 rounded-full bg-ink"
+                  />
+                )}
+                <span className="relative">{tag}</span>
               </button>
             ))}
           </div>
@@ -140,7 +160,11 @@ export default function StoriesPage({ stories, loading, error = false, onRetry }
           <>
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {matches.slice(0, visible).map((match, index) => (
-                <Reveal key={match.story.slug} delay={Math.min((index % 3) * 0.05, 0.15)} className="h-full">
+                <Reveal
+                  key={match.story.slug}
+                  delay={Math.min((index % 3) * 0.05, 0.15)}
+                  className="h-full"
+                >
                   <StoryCard story={match.story} priority={index === 0} />
                 </Reveal>
               ))}
@@ -151,7 +175,11 @@ export default function StoriesPage({ stories, loading, error = false, onRetry }
                 Showing {Math.min(visible, matches.length)} of {matches.length}
               </span>
               {visible < matches.length && (
-                <button type="button" onClick={() => setVisible((count) => count + 12)} className="btn btn-outline">
+                <button
+                  type="button"
+                  onClick={() => setVisible((count) => count + 12)}
+                  className="btn btn-outline"
+                >
                   Load more stories
                 </button>
               )}
@@ -162,7 +190,11 @@ export default function StoriesPage({ stories, loading, error = false, onRetry }
         {error && stories.length > 0 && (
           <p role="status" className="mt-10 text-center text-[13px] text-ink-faint">
             Live sync failed — showing the last saved archive.{" "}
-            <button type="button" onClick={onRetry} className="underline decoration-accent underline-offset-4 hover:text-ink">
+            <button
+              type="button"
+              onClick={onRetry}
+              className="underline decoration-accent underline-offset-4 hover:text-ink"
+            >
               Retry
             </button>
           </p>

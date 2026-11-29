@@ -1,4 +1,6 @@
+import { motion } from "motion/react";
 import { RefreshCw, SearchX } from "lucide-react";
+import { EASE } from "../../lib/motion";
 
 interface ErrorStateProps {
   title?: string;
@@ -12,9 +14,12 @@ export function ErrorState({
   onRetry,
 }: ErrorStateProps) {
   return (
-    <div
-      role="alert"
+    <motion.div
+      initial={{ opacity: 0, y: 16, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.55, ease: EASE }}
       className="mt-12 flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong px-6 py-16 text-center"
+      role="alert"
     >
       <p className="font-display text-2xl font-semibold text-ink">{title}</p>
       <p className="max-w-md text-[14.5px] leading-relaxed text-ink-soft">{message}</p>
@@ -33,7 +38,7 @@ export function ErrorState({
           Open on Medium
         </a>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -51,7 +56,12 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="mt-12 flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong py-16 text-center">
+    <motion.div
+      initial={{ opacity: 0, y: 16, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.55, ease: EASE }}
+      className="mt-12 flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong py-16 text-center"
+    >
       <SearchX className="h-6 w-6 text-ink-faint" aria-hidden="true" />
       <p className="font-display text-xl font-semibold text-ink">{title}</p>
       <p className="max-w-sm text-[14.5px] leading-relaxed text-ink-soft">{message}</p>
@@ -60,6 +70,6 @@ export function EmptyState({
           {actionLabel}
         </button>
       )}
-    </div>
+    </motion.div>
   );
 }

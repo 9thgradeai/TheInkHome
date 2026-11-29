@@ -1,5 +1,7 @@
+import { motion } from "motion/react";
 import { ArrowLeft, Compass } from "lucide-react";
 import { useNavigate } from "../router";
+import { EASE } from "../lib/motion";
 
 interface NotFoundPageProps {
   title?: string;
@@ -14,7 +16,12 @@ export default function NotFoundPage({
 
   return (
     <section className="flex min-h-[70vh] items-center pb-24 pt-28 sm:pt-36">
-      <div className="shell">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: EASE }}
+        className="shell"
+      >
         <p className="eyebrow">
           <Compass className="h-3.5 w-3.5" aria-hidden="true" /> Not found
         </p>
@@ -38,7 +45,7 @@ export default function NotFoundPage({
             Open on Medium
           </a>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

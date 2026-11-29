@@ -14,9 +14,9 @@
   font-weight: 400 900;
   font-display: swap;
   src: url("/fonts/Fraunces-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -25,9 +25,10 @@
   font-weight: 400 900;
   font-display: swap;
   src: url("/fonts/Fraunces-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 
 @font-face {
@@ -36,9 +37,9 @@
   font-weight: 400 700;
   font-display: swap;
   src: url("/fonts/Newsreader-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -47,9 +48,10 @@
   font-weight: 400 700;
   font-display: swap;
   src: url("/fonts/Newsreader-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 
 @font-face {
@@ -58,9 +60,9 @@
   font-weight: 400 600;
   font-display: swap;
   src: url("/fonts/Newsreader-Italic-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -69,9 +71,9 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("/fonts/Inter-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -80,9 +82,10 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("/fonts/Inter-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 
 /* ---------- Theme tokens ---------- */
@@ -106,7 +109,18 @@
   --font-serif: "Newsreader", Georgia, "Iowan Old Style", "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Motion vocabulary — one easing family for the whole product. */
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --duration-fast: 150ms;
+  --duration-base: 260ms;
+  --duration-slow: 520ms;
+
+  /* Every Tailwind transition-* utility inherits the editorial curve. */
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Paper — warm parchment, the brand's native surface. */
@@ -332,8 +346,10 @@ a {
     text-decoration: none;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: background-color 0.2s var(--ease-editorial),
-      color 0.2s var(--ease-editorial), border-color 0.2s var(--ease-editorial),
+    transition:
+      background-color 0.2s var(--ease-editorial),
+      color 0.2s var(--ease-editorial),
+      border-color 0.2s var(--ease-editorial),
       transform 0.2s var(--ease-editorial);
   }
 
@@ -399,7 +415,9 @@ a {
     font-weight: 500;
     letter-spacing: 0.02em;
     cursor: pointer;
-    transition: color 0.18s var(--ease-editorial), border-color 0.18s var(--ease-editorial),
+    transition:
+      color 0.18s var(--ease-editorial),
+      border-color 0.18s var(--ease-editorial),
       background-color 0.18s var(--ease-editorial);
   }
 
@@ -408,9 +426,10 @@ a {
     border-color: var(--line-strong);
   }
 
+  /* Pressed chips are filled by a shared layout pill (see the filter rows),
+     so only the border and text colour are owned here. */
   .chip[aria-pressed="true"],
   .chip.is-active {
-    background: var(--ink);
     border-color: var(--ink);
     color: var(--on-ink);
   }
@@ -438,7 +457,9 @@ a {
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.9375rem;
-    transition: border-color 0.18s var(--ease-editorial), background-color 0.18s var(--ease-editorial);
+    transition:
+      border-color 0.18s var(--ease-editorial),
+      background-color 0.18s var(--ease-editorial);
   }
 
   .field::placeholder {
@@ -495,7 +516,11 @@ a {
   left: -8%;
   width: 46%;
   height: 58%;
-  background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 62%);
+  background: radial-gradient(
+    circle at 40% 40%,
+    color-mix(in srgb, var(--accent) 55%, transparent),
+    transparent 62%
+  );
   animation-duration: 28s;
 }
 
@@ -504,7 +529,11 @@ a {
   right: -10%;
   width: 52%;
   height: 62%;
-  background: radial-gradient(circle at 60% 40%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 64%);
+  background: radial-gradient(
+    circle at 60% 40%,
+    color-mix(in srgb, var(--accent) 28%, transparent),
+    transparent 64%
+  );
   animation-duration: 34s;
   animation-delay: -8s;
 }
@@ -514,15 +543,25 @@ a {
   right: 18%;
   width: 26%;
   height: 34%;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--accent) 22%, transparent),
+    transparent 72%
+  );
   animation-duration: 22s;
   animation-delay: -4s;
 }
 
 @keyframes hero-blob-drift {
-  0%   { transform: translate3d(-4%, -2%, 0) scale(1); }
-  50%  { transform: translate3d(3%, 4%, 0) scale(1.08); }
-  100% { transform: translate3d(6%, -3%, 0) scale(0.96); }
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 4%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(6%, -3%, 0) scale(0.96);
+  }
 }
 
 .hero-grain {
@@ -537,19 +576,38 @@ a {
 }
 
 @keyframes constellation-rise {
-  0%   { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)); opacity: 0; }
-  8%   { opacity: var(--opa, 0.4); }
-  50%  { transform: translate3d(var(--drift, 0vw), -55vh, 0) rotate(var(--rot, 0deg)); }
-  85%  { opacity: 0.3; }
-  100% { transform: translate3d(calc(var(--drift, 0vw) * 1.4), -118vh, 0) rotate(var(--rot, 0deg)); opacity: 0; }
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--opa, 0.4);
+  }
+  50% {
+    transform: translate3d(var(--drift, 0vw), -55vh, 0) rotate(var(--rot, 0deg));
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 0vw) * 1.4), -118vh, 0) rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
 }
 
 @keyframes hero-grain-drift {
-  0%   { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-6%, 4%, 0); }
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-6%, 4%, 0);
+  }
 }
 
-[data-theme="night"] .hero-grain { mix-blend-mode: screen; opacity: 0.04; }
+[data-theme="night"] .hero-grain {
+  mix-blend-mode: screen;
+  opacity: 0.04;
+}
 
 /* ---------- Motion ---------- */
 
@@ -557,6 +615,46 @@ a {
   --duration-fast: 150ms;
   --duration: 260ms;
   --duration-slow: 520ms;
+}
+
+/* ---------- Pointer depth & ink glow ----------
+ * Desktop pointers only. A soft amber light follows the cursor across a
+ * cover while the image itself drifts a few pixels the other way, giving
+ * the flat editorial card a little dimensionality. Driven entirely by two
+ * custom properties set from one rAF-throttled listener — no per-frame
+ * layout, no paint outside the hovered card. */
+
+@media (hover: hover) and (pointer: fine) {
+  [data-depth] {
+    --gx: 50%;
+    --gy: 50%;
+    --dx: 0px;
+    --dy: 0px;
+  }
+
+  [data-depth] .depth-media {
+    translate: var(--dx, 0px) var(--dy, 0px);
+  }
+
+  [data-depth]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-editorial);
+    background: radial-gradient(
+      420px circle at var(--gx, 50%) var(--gy, 50%),
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      transparent 62%
+    );
+  }
+
+  [data-depth]:hover::after,
+  [data-depth]:focus-visible::after {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -571,6 +669,14 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  [data-depth]::after {
+    display: none !important;
+  }
+
+  [data-depth] .depth-media {
+    translate: none !important;
   }
 }
 

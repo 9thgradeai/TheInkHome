@@ -1,6 +1,8 @@
+import { motion } from "motion/react";
 import { ArrowRight, Clock } from "lucide-react";
 import type { Story } from "../../types";
 import { formatDate, readingTime, stripHtml } from "../../lib/format";
+import { EASE } from "../../lib/motion";
 import { useNavigate } from "../../router";
 import StoryCover from "../StoryCover";
 import AuthorAvatar from "../AuthorAvatar";
@@ -36,10 +38,13 @@ export default function LeadStory({ story, loading }: LeadStoryProps) {
   return (
     <section className="shell py-12 sm:py-16">
       <article className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
-        <button
+        <motion.button
           type="button"
           onClick={() => navigate(`/story/${encodeURIComponent(story.slug)}`)}
-          className="group relative block aspect-[16/11] overflow-hidden rounded-2xl bg-sunken focus-visible:outline-none"
+          className="data-depth group relative block aspect-[16/11] overflow-hidden rounded-2xl bg-sunken focus-visible:outline-none"
+          initial={{ opacity: 0, y: 26, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.85, delay: 0.2, ease: EASE }}
           aria-label={`Read ${story.title}`}
         >
           <StoryCover
@@ -48,11 +53,15 @@ export default function LeadStory({ story, loading }: LeadStoryProps) {
             seed={story.title}
             sizes="(max-width: 1024px) 100vw, 55vw"
             priority
-            className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+            className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] depth-media"
           />
-        </button>
+        </motion.button>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.34, ease: EASE }}
+        >
           <p className="eyebrow">Lead story</p>
           <h2 className="mt-4 font-display text-[clamp(1.75rem,3.6vw,2.9rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-ink">
             <button
@@ -65,12 +74,18 @@ export default function LeadStory({ story, loading }: LeadStoryProps) {
           </h2>
 
           {excerpt && (
-            <p className="mt-5 max-w-[54ch] text-[15.5px] leading-relaxed text-ink-soft">{excerpt}</p>
+            <p className="mt-5 max-w-[54ch] text-[15.5px] leading-relaxed text-ink-soft">
+              {excerpt}
+            </p>
           )}
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-5 text-[13px] text-ink-faint">
             <span className="flex items-center gap-2.5">
-              <AuthorAvatar name={story.author} src={story.avatar} className="h-8 w-8 text-[10px]" />
+              <AuthorAvatar
+                name={story.author}
+                src={story.avatar}
+                className="h-8 w-8 text-[10px]"
+              />
               <span className="font-medium text-ink">{story.author}</span>
             </span>
             <time dateTime={new Date(story.pubDate).toISOString()} className="text-ink-soft">
@@ -87,9 +102,12 @@ export default function LeadStory({ story, loading }: LeadStoryProps) {
             className="btn btn-solid mt-6 group"
           >
             Read the story
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </button>
-        </div>
+        </motion.div>
       </article>
     </section>
   );

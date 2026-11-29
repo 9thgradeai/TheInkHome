@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import DOMPurify from "dompurify";
 import {
   ArrowLeft,
@@ -11,13 +11,21 @@ import {
   Heart,
   Share2,
 } from "lucide-react";
+import { motion } from "motion/react";
 import type { Story } from "../types";
 import { formatDate, readingTime } from "../lib/format";
 import StoryCover from "../components/StoryCover";
 import AuthorAvatar from "../components/AuthorAvatar";
 import { StoryCard } from "../components/StoryCard";
 import type { Person } from "../lib/usePublication";
+import Reveal from "../components/ui/Reveal";
 import { useNavigate } from "../router";
+
+/** Reading-page header entrance — children fade up in sequence. */
+const READING_ITEM = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
+} as const;
 
 interface ReadingPageProps {
   story: Story;
@@ -41,7 +49,6 @@ export default function ReadingPage({
   onToggleSave,
 }: ReadingPageProps) {
   const navigate = useNavigate();
-  const [progress, setProgress] = useState(0);
   const [copied, setCopied] = useState(false);
 
   const authorMeta = useMemo(
@@ -74,21 +81,8 @@ export default function ReadingPage({
       image.setAttribute("decoding", "async");
     });
 
-    return wrapper.innerHTML.replace(
-      /<a /g,
-      '<a target="_blank" rel="noopener noreferrer" ',
-    );
+    return wrapper.innerHTML.replace(/<a /g, '<a target="_blank" rel="noopener noreferrer" ');
   }, [story.content, story.description, story.cover]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [story.slug]);
 
   const related = useMemo(() => {
     return stories
@@ -120,7 +114,7 @@ export default function ReadingPage({
   };
 
   const actionClass = (active: boolean) =>
-    `flex items-center gap-2 rounded-full border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+    `flex items-center gap-2 rounded-full border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${
       active
         ? "border-accent bg-accent/10 text-accent-ink"
         : "border-line text-ink-soft hover:border-line-strong hover:text-ink"
@@ -128,13 +122,6 @@ export default function ReadingPage({
 
   return (
     <article className="relative">
-      <div className="fixed inset-x-0 top-0 z-[60] h-[3px] bg-line/70">
-        <div
-          className="h-full bg-accent transition-[width] duration-150"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
       <div className="mx-auto max-w-7xl px-5 pb-8 pt-24 sm:px-8 sm:pt-28">
         <button
           type="button"
@@ -149,29 +136,50 @@ export default function ReadingPage({
         </button>
       </div>
 
-      <header className="mx-auto max-w-4xl px-5 sm:px-8">
-        <div className="flex flex-wrap items-center gap-2">
+      <motion.header
+        initial="hidden"
+        animate="show"
+        variants={{
+          hidden: {},
+          show: { transition: { staggerChildren: 0.075, delayChildren: 0.12 } },
+        }}
+        className="mx-auto max-w-4xl px-5 sm:px-8"
+      >
+        <motion.div variants={READING_ITEM} className="flex flex-wrap items-center gap-2">
           <span className="chip text-accent-ink">The Ink Home</span>
           {story.categories.slice(0, 3).map((category) => (
             <span key={category} className="chip">
               {category}
             </span>
           ))}
-        </div>
+        </motion.div>
 
-        <h1 className="mt-6 font-display text-[clamp(2.1rem,5.5vw,4rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-ink">
+        <motion.h1
+          variants={READING_ITEM}
+          className="mt-6 font-display text-[clamp(2.1rem,5.5vw,4rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-ink"
+        >
           {story.title}
-        </h1>
+        </motion.h1>
 
         {story.description && (
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
+          <motion.p
+            variants={READING_ITEM}
+            className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-soft"
+          >
             {story.description.replace(/\s*\.\.\.$/, "")}
-          </p>
+          </motion.p>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <motion.div
+          variants={READING_ITEM}
+          className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3"
+        >
           <div className="flex items-center gap-3">
-            <AuthorAvatar name={story.author} src={story.avatar} className="h-11 w-11 text-[12px]" />
+            <AuthorAvatar
+              name={story.author}
+              src={story.avatar}
+              className="h-11 w-11 text-[12px]"
+            />
             <div>
               <p className="font-display text-sm font-semibold text-ink">{story.author}</p>
               <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
@@ -190,16 +198,27 @@ export default function ReadingPage({
               <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {readingTime(story)} min read
             </span>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2 border-y border-line py-3.5">
+        <motion.div
+          variants={READING_ITEM}
+          className="mt-8 flex flex-wrap items-center gap-2 border-y border-line py-3.5"
+        >
           <button
             type="button"
             aria-pressed={liked}
             onClick={() => onToggleLike(story.slug)}
             className={actionClass(liked)}
           >
-            <Heart className={`h-3.5 w-3.5 ${liked ? "fill-current" : ""}`} aria-hidden="true" />
+            <motion.span
+              key={String(liked)}
+              initial={{ scale: 0.55 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 520, damping: 20 }}
+              className="inline-flex h-3.5 w-3.5 items-center justify-center"
+            >
+              <Heart className={`h-3.5 w-3.5 ${liked ? "fill-current" : ""}`} aria-hidden="true" />
+            </motion.span>
             {liked ? "Liked" : "Like"}
           </button>
           <button
@@ -228,14 +247,25 @@ export default function ReadingPage({
             Read on Medium
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
-        </div>
-      </header>
+        </motion.div>
+      </motion.header>
 
-      <figure className="mx-auto mt-10 max-w-5xl px-5 sm:px-8">
+      <motion.figure
+        initial={{ opacity: 0, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="mx-auto mt-10 max-w-5xl px-5 sm:px-8"
+      >
         <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-line">
-          <StoryCover src={story.cover} alt={story.title} seed={story.title} sizes="100vw" priority />
+          <StoryCover
+            src={story.cover}
+            alt={story.title}
+            seed={story.title}
+            sizes="100vw"
+            priority
+          />
         </div>
-      </figure>
+      </motion.figure>
 
       <div className="mx-auto mt-12 max-w-3xl px-5 sm:px-8">
         <div className="prose-ink" dangerouslySetInnerHTML={{ __html: sanitized }} />
@@ -244,7 +274,11 @@ export default function ReadingPage({
       <div className="mx-auto mt-14 max-w-3xl px-5 sm:px-8">
         <div className="rounded-2xl border border-line bg-raised p-6 sm:p-8">
           <div className="flex items-start gap-4">
-            <AuthorAvatar name={story.author} src={story.avatar} className="h-14 w-14 text-[14px]" />
+            <AuthorAvatar
+              name={story.author}
+              src={story.avatar}
+              className="h-14 w-14 text-[14px]"
+            />
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
                 Written by
@@ -270,7 +304,9 @@ export default function ReadingPage({
                 )}
                 <button
                   type="button"
-                  onClick={() => navigate(`/writer/${encodeURIComponent(story.author.toLowerCase())}`)}
+                  onClick={() =>
+                    navigate(`/writer/${encodeURIComponent(story.author.toLowerCase())}`)
+                  }
                   className="btn btn-outline"
                 >
                   More by {story.author.split(" ")[0]}
@@ -300,10 +336,10 @@ export default function ReadingPage({
             </button>
           </div>
           <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((item) => (
-              <div key={item.slug} className="h-full">
+            {related.map((item, index) => (
+              <Reveal key={item.slug} delay={index * 0.06} className="h-full">
                 <StoryCard story={item} />
-              </div>
+              </Reveal>
             ))}
           </div>
         </section>

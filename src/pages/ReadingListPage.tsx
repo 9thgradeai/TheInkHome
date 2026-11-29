@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import { ArrowLeft, Bookmark, Heart } from "lucide-react";
 import type { Story } from "../types";
 import { StoryCard } from "../components/StoryCard";
 import { EmptyState } from "../components/ui/States";
+import Reveal from "../components/ui/Reveal";
 import { useNavigate } from "../router";
+import { PILL_SPRING } from "../lib/motion";
 
 interface ReadingListPageProps {
   saved: Story[];
@@ -46,8 +49,8 @@ export default function ReadingListPage({ saved, liked }: ReadingListPageProps) 
             Kept on this device.
           </h1>
           <p className="mt-4 max-w-[52ch] text-[15.5px] leading-relaxed text-ink-soft">
-            Bookmarks and appreciations live in your browser only — nothing is uploaded, and clearing
-            site data removes them.
+            Bookmarks and appreciations live in your browser only — nothing is uploaded, and
+            clearing site data removes them.
           </p>
         </header>
 
@@ -59,22 +62,34 @@ export default function ReadingListPage({ saved, liked }: ReadingListPageProps) 
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className="chip"
+              className="chip relative"
               aria-pressed={tab === id}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {label}
-              <span className="tabular-nums opacity-70">{id === "saved" ? saved.length : liked.length}</span>
+              {tab === id && (
+                <motion.span
+                  layoutId="shelf-tab"
+                  aria-hidden="true"
+                  transition={PILL_SPRING}
+                  className="absolute inset-0 rounded-full bg-ink"
+                />
+              )}
+              <span className="relative inline-flex items-center gap-1.5">
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {label}
+                <span className="tabular-nums opacity-70">
+                  {id === "saved" ? saved.length : liked.length}
+                </span>
+              </span>
             </button>
           ))}
         </div>
 
         {stories.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {stories.map((story) => (
-              <div key={story.slug} className="h-full">
+            {stories.map((story, index) => (
+              <Reveal key={story.slug} delay={Math.min(index * 0.06, 0.18)} className="h-full">
                 <StoryCard story={story} />
-              </div>
+              </Reveal>
             ))}
           </div>
         ) : (

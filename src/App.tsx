@@ -1,11 +1,12 @@
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "motion/react";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import { RouterProvider, usePath, useRouter } from "./router";
 import { usePublication } from "./lib/usePublication";
 import { applyHomeMeta, applyPageMeta, SITE_META } from "./lib/seo";
+import { EASE } from "./lib/motion";
 import type { Story } from "./types";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -61,13 +62,54 @@ function slugify(value: string): string {
 function Page({ children }: { children: ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.24 }}
+      initial={{ opacity: 0, y: 22, scale: 0.988 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -14, scale: 0.992, transition: { duration: 0.18, ease: EASE } }}
+      transition={{ duration: 0.5, ease: EASE }}
     >
       <Suspense fallback={<RouteFallback />}>{children}</Suspense>
     </motion.div>
+  );
+}
+
+/**
+ * An amber hairline that races across the top of the window on every
+ * navigation. Re-keyed on the path so it replays without an AnimatePresence,
+ * which keeps it out of the page's own enter/exit timing.
+ */
+function RouteSweep() {
+  const path = usePath();
+
+  return (
+    <motion.div
+      key={path}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-accent"
+      initial={{ scaleX: 0, opacity: 1 }}
+      animate={{ scaleX: 1, opacity: 0 }}
+      transition={{
+        scaleX: { duration: 0.85, ease: EASE },
+        opacity: { delay: 0.4, duration: 0.45, ease: "linear" },
+      }}
+    />
+  );
+}
+
+/**
+ * Reading progress — a single ink hairline mounted outside the animated page
+ * wrapper so the animated `transform` can never become its containing block.
+ * The value is driven by a spring so the hairline glides instead of stepping.
+ */
+function ReadingProgress({ active }: { active: boolean }) {
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, mass: 0.25 });
+
+  if (!active) return null;
+
+  return (
+    <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] bg-line/70">
+      <motion.div className="h-full w-full origin-left bg-accent" style={{ scaleX: progress }} />
+    </div>
   );
 }
 
@@ -82,9 +124,7 @@ function AppShell() {
   useEffect(() => writeList(LIKED_KEY, liked), [liked]);
   useEffect(() => writeList(SAVED_KEY, saved), [saved]);
 
-  const toggle = (
-    setter: React.Dispatch<React.SetStateAction<string[]>>,
-  ) => (slug: string) =>
+  const toggle = (setter: React.Dispatch<React.SetStateAction<string[]>>) => (slug: string) =>
     setter((current) =>
       current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
     );
@@ -121,7 +161,7 @@ function AppShell() {
     return map;
   }, [about, stories]);
 
-  const authorPerson = authorSlug ? contributors.get(authorSlug) ?? null : null;
+  const authorPerson = authorSlug ? (contributors.get(authorSlug) ?? null) : null;
   const authorStories = authorPerson
     ? stories.filter((story) => slugify(story.author) === slugify(authorPerson.name))
     : [];
@@ -139,11 +179,13 @@ function AppShell() {
   );
 
   const savedStories = useMemo(
-    () => saved.map((slug) => stories.find((story) => story.slug === slug)).filter(Boolean) as Story[],
+    () =>
+      saved.map((slug) => stories.find((story) => story.slug === slug)).filter(Boolean) as Story[],
     [saved, stories],
   );
   const likedStories = useMemo(
-    () => liked.map((slug) => stories.find((story) => story.slug === slug)).filter(Boolean) as Story[],
+    () =>
+      liked.map((slug) => stories.find((story) => story.slug === slug)).filter(Boolean) as Story[],
     [liked, stories],
   );
 
@@ -174,8 +216,18 @@ function AppShell() {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: SITE_META.siteUrl },
-              { "@type": "ListItem", position: 2, name: "Stories", item: `${SITE_META.siteUrl}/stories` },
-              { "@type": "ListItem", position: 3, name: activeStory.title, item: `${SITE_META.siteUrl}/story/${encodeURIComponent(activeStory.slug)}` },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Stories",
+                item: `${SITE_META.siteUrl}/stories`,
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: activeStory.title,
+                item: `${SITE_META.siteUrl}/story/${encodeURIComponent(activeStory.slug)}`,
+              },
             ],
           },
         ],
@@ -195,8 +247,7 @@ function AppShell() {
       },
       "/about": {
         title: "About",
-        description:
-          "What The Ink Home publishes, who edits it, and how to submit your writing.",
+        description: "What The Ink Home publishes, who edits it, and how to submit your writing.",
       },
       "/desk": {
         title: "The Desk",
@@ -238,11 +289,14 @@ function AppShell() {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <Analytics />
+      <RouteSweep />
       <SiteHeader />
 
       <Suspense fallback={null}>
         <AIAssistant storyContext={activeStory} pageContext={pageContext} />
       </Suspense>
+
+      <ReadingProgress active={Boolean(activeStory)} />
 
       <main id="main">
         <AnimatePresence mode="wait" initial={false}>
@@ -344,8 +398,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <RouterProvider>
-      <AppShell />
-    </RouterProvider>
+    <MotionConfig reducedMotion="user">
+      <RouterProvider>
+        <AppShell />
+      </RouterProvider>
+    </MotionConfig>
   );
 }
