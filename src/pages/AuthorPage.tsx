@@ -3,7 +3,7 @@ import type { Story } from "../types";
 import { StoryCard } from "../components/StoryCard";
 import { EmptyState } from "../components/ui/States";
 import AuthorAvatar from "../components/AuthorAvatar";
-import type { Person } from "../lib/usePublication";
+import { storyCountText, type Person } from "../lib/usePublication";
 import { useNavigate } from "../router";
 
 interface AuthorPageProps {
@@ -64,7 +64,8 @@ export default function AuthorPage({ person, stories }: AuthorPageProps) {
           </div>
 
           <p aria-live="polite" className="mt-6 text-[13px] text-ink-faint">
-            {stories.length} {stories.length === 1 ? "story" : "stories"} published in The Ink Home
+            {storyCountText(person, stories.length)} published
+            {person?.storyCountSource === "medium" ? " on Medium" : " in The Ink Home"}
           </p>
         </header>
 
@@ -78,8 +79,12 @@ export default function AuthorPage({ person, stories }: AuthorPageProps) {
           </div>
         ) : (
           <EmptyState
-            title="No stories yet"
-            message="This writer has not published to The Ink Home yet."
+            title="No stories indexed yet"
+            message={
+              person?.storyCountSource === "medium"
+                ? "Their full archive lives on Medium. Stories added to The Ink Home will appear here."
+                : "This writer has not published to The Ink Home yet."
+            }
             actionLabel="Back to the writers"
             onAction={() => navigate("/writers")}
           />

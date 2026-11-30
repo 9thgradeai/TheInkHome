@@ -2,7 +2,7 @@ import { ArrowUpRight, BookOpen, Feather, Quote } from "lucide-react";
 import AuthorAvatar from "../components/AuthorAvatar";
 import Reveal from "../components/ui/Reveal";
 import { writerSlug } from "../components/home/WritersSection";
-import type { AboutData } from "../lib/usePublication";
+import { storyCountText, type AboutData } from "../lib/usePublication";
 import { useNavigate } from "../router";
 import type { Story } from "../types";
 
@@ -154,7 +154,8 @@ export default function AboutPage({ about, storyCount, contributorCount, stories
                       )}
                       <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-[12px]">
                         <span className="text-ink-faint">
-                          {count} {count === 1 ? "story" : "stories"} published
+                          {storyCountText(editor, count)} published
+                          {editor.storyCountSource === "medium" ? "" : " in The Ink Home"}
                           {typeof editor.followers === "number"
                             ? ` · ${editor.followers.toLocaleString()} followers on Medium`
                             : ""}

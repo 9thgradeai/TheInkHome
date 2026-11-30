@@ -4,7 +4,7 @@ import AuthorAvatar from "../components/AuthorAvatar";
 import { writerSlug } from "../components/home/WritersSection";
 import Reveal from "../components/ui/Reveal";
 import type { Story } from "../types";
-import type { Person } from "../lib/usePublication";
+import { storyCountText, type Person } from "../lib/usePublication";
 import { useNavigate } from "../router";
 
 interface WritersPageProps {
@@ -83,7 +83,8 @@ export default function WritersPage({ editors, writers, stories }: WritersPagePr
                           </span>
                         )}
                         <span className="mt-2.5 block text-[12px] text-ink-faint">
-                          {editor.count} {editor.count === 1 ? "story" : "stories"}
+                          {storyCountText(editor, editor.count)} published
+                          {editor.storyCountSource === "medium" ? "" : " in The Ink Home"}
                           {typeof editor.followers === "number"
                             ? ` · ${editor.followers.toLocaleString()} followers on Medium`
                             : ""}

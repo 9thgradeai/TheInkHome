@@ -142,7 +142,9 @@ function AppShell() {
 
   const contributors = useMemo(() => {
     const map = new Map<string, (typeof about.writers)[number]>();
-    for (const person of [...about.editors, ...about.writers]) {
+    // Editors are added last so their richer profile wins over a duplicate
+    // writer entry with the same name.
+    for (const person of [...about.writers, ...about.editors]) {
       if (person?.name) map.set(slugify(person.name), person);
     }
     for (const story of stories) {

@@ -11,6 +11,20 @@ export interface Person {
   avatar?: string;
   followers?: number;
   mediumUrl?: string;
+  /** Lifetime archive size, when it is larger than the stories indexed here. */
+  storyCount?: number;
+  storyCountLabel?: string;
+  storyCountSource?: "medium" | "publication";
+}
+
+/** Display the author's true archive size, falling back to the indexed count. */
+export function storyCountText(person: Person | null | undefined, indexedCount: number): string {
+  const value =
+    person?.storyCountLabel ??
+    (typeof person?.storyCount === "number"
+      ? person.storyCount.toLocaleString()
+      : String(indexedCount));
+  return `${value} ${value === "1" ? "story" : "stories"}`;
 }
 
 export interface AboutData {

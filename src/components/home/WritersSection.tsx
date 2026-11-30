@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Story } from "../../types";
-import type { Person } from "../../lib/usePublication";
+import { storyCountText, type Person } from "../../lib/usePublication";
 import { useNavigate } from "../../router";
 import AuthorAvatar from "../AuthorAvatar";
 import Reveal from "../ui/Reveal";
@@ -82,7 +82,7 @@ export default function WritersSection({ editors, writers, stories }: WritersSec
                       </span>
                     </span>
                     <span className="shrink-0 text-[12px] tabular-nums text-ink-faint">
-                      {editor.count} {editor.count === 1 ? "story" : "stories"}
+                      {storyCountText(editor, editor.count)}
                     </span>
                   </button>
                 </li>

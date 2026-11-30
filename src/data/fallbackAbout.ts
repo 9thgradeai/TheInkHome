@@ -11,7 +11,9 @@ export const FALLBACK_ABOUT = {
       bio: "A technology essayist, digital artisan, and design researcher exploring interfaces and spatial publishing mediums at The Ink Home.",
       avatar: "https://miro.medium.com/v2/resize:fit:2400/1*OonAmXM0uBzGf_KYL3s85w.png",
       followers: 809,
-      mediumUrl: "https://medium.com/@farhankabir133"
+      mediumUrl: "https://medium.com/@farhankabir133",
+      storyCountLabel: "250+",
+      storyCountSource: "medium"
     },
     {
       name: "Dua Batool",
@@ -20,7 +22,9 @@ export const FALLBACK_ABOUT = {
       bio: "An inquisitive mind investigating life patterns, biological ecosystems, and deep narrative themes through published works.",
       avatar: "https://miro.medium.com/v2/resize:fit:2400/1*4o35ax2_LSaOtP-3Lfi0Eg.jpeg",
       followers: 161,
-      mediumUrl: "https://medium.com/@dbatool242"
+      mediumUrl: "https://medium.com/@dbatool242",
+      storyCountLabel: "120+",
+      storyCountSource: "medium"
     }
   ],
   writers: [
