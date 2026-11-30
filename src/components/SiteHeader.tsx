@@ -1,10 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE, PILL_SPRING } from "../lib/motion";
 import { Bookmark, Menu, Moon, Sun, X } from "lucide-react";
 import { Logo } from "./Logo";
+import ThemePanel from "./ThemePanel";
 import { useNavigate, usePath } from "../router";
-import { getTheme, setTheme, type ThemeName } from "../lib/theme";
+import {
+  getPalette,
+  getTheme,
+  setPalette,
+  setTheme,
+  type PaperPalette,
+  type ThemeName,
+} from "../lib/theme";
 
 const LINKS = [
   { label: "Stories", href: "/stories" },
@@ -26,12 +34,13 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setThemeState] = useState<ThemeName>("paper");
+  const [theme, setThemeState] = useState<ThemeName>(() => getTheme());
+  const [palette, setPaletteState] = useState<PaperPalette>(() => getPalette());
+  const [panelOpen, setPanelOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    setThemeState(getTheme());
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -76,13 +85,22 @@ export default function SiteHeader() {
 
   useEffect(() => {
     setMenuOpen(false);
+    setPanelOpen(false);
   }, [path]);
 
-  const toggleTheme = () => {
-    const next: ThemeName = theme === "paper" ? "night" : "paper";
+  const changeTheme = (next: ThemeName) => {
     setTheme(next);
     setThemeState(next);
   };
+
+  const changePalette = (next: PaperPalette) => {
+    setPalette(next);
+    setPaletteState(next);
+    // A paper palette should be visible the moment it is picked.
+    if (theme !== "paper") changeTheme("paper");
+  };
+
+  const closePanel = useCallback(() => setPanelOpen(false), []);
 
   const go = (to: string) => {
     setMenuOpen(false);
@@ -144,26 +162,40 @@ export default function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "paper"
-                  ? "Switch to night reading theme"
-                  : "Switch to paper reading theme"
-              }
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-ink-soft transition-colors hover:border-line hover:text-ink"
-            >
-              <motion.span
-                key={theme}
-                initial={{ rotate: -80, opacity: 0.4 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                transition={{ duration: 0.5, ease: EASE }}
-                className="flex"
+            <div className="theme-anchor">
+              <button
+                ref={toggleRef}
+                type="button"
+                onClick={() => setPanelOpen((open) => !open)}
+                aria-label="Appearance settings"
+                aria-haspopup="dialog"
+                aria-expanded={panelOpen}
+                className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+                  panelOpen
+                    ? "border-line bg-ink/6 text-ink"
+                    : "border-transparent text-ink-soft hover:border-line hover:text-ink"
+                }`}
               >
-                {theme === "paper" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              </motion.span>
-            </button>
+                <motion.span
+                  key={theme}
+                  initial={{ rotate: -80, opacity: 0.4 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                  className="flex"
+                >
+                  {theme === "paper" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                </motion.span>
+              </button>
+              <ThemePanel
+                open={panelOpen}
+                theme={theme}
+                palette={palette}
+                triggerRef={toggleRef}
+                onClose={closePanel}
+                onThemeChange={changeTheme}
+                onPaletteChange={changePalette}
+              />
+            </div>
 
             <a
               href="/saved"
@@ -251,6 +283,20 @@ export default function SiteHeader() {
                 <span className="font-display text-2xl font-semibold text-ink">Reading list</span>
                 <span aria-hidden="true" className="text-ink-faint">
                   →
+                </span>
+              </motion.button>
+              <motion.button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setPanelOpen(true);
+                }}
+                variants={MOBILE_ITEM}
+                className="flex items-center justify-between border-b border-line py-5 text-left"
+              >
+                <span className="font-display text-2xl font-semibold text-ink">Appearance</span>
+                <span aria-hidden="true" className="text-ink-faint">
+                  {theme === "paper" ? "☀" : "☾"}
                 </span>
               </motion.button>
             </motion.nav>
