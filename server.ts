@@ -185,7 +185,9 @@ async function serveSPAWithSEO(
   vite?: any,
 ): Promise<void> {
   const slug = req.params.slug;
-  const pathname = req.path;
+  // Normalize trailing slashes so `/stories/` and `/stories` resolve to the
+  // same editorial route (the Express SPA fallback keys off exact paths).
+  const pathname = req.path.replace(/\/+$/, "") || "/";
 
   let stories: Awaited<ReturnType<typeof getPublicationStories>>["stories"] = [];
   try {
@@ -274,28 +276,43 @@ async function serveSPAWithSEO(
     template = fs.readFileSync(path.resolve(process.cwd(), "dist", "index.html"), "utf-8");
   }
 
-  const metaTags = `
-    <title>${safeTitle}</title>
-    <meta name="description" content="${safeDescription}" />
+  const newHead = `<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#14161c" />
+    <meta name="color-scheme" content="dark light" />
     <link rel="canonical" href="${safeUrl}" />
-    ${robots ? `<meta name="robots" content="${escapeHtml(robots)}" />` : ""}
+    <link rel="alternate type="application/rss+xml" title="The Ink Home" href="/rss.xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="${safeDescription}" />
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDescription}" />
     <meta property="og:type" content="${type}" />
     <meta property="og:url" content="${safeUrl}" />
     <meta property="og:image" content="${safeImage}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${safeTitle}" />
     <meta property="og:site_name" content="The Ink Home" />
+    <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDescription}" />
     <meta name="twitter:image" content="${safeImage}" />
+    <meta name="twitter:image:alt" content="${safeTitle}" />
+    ${robots ? `<meta name="robots" content="${escapeHtml(robots)}" />` : ""}
     ${story ? `<meta property="article:published_time" content="${escapeHtml(story.pubDate)}" />` : ""}
     ${story ? `<meta name="author" content="${escapeHtml(story.author)}" />` : ""}
     ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
     ${extraJsonLd ? `<script type="application/ld+json">${JSON.stringify(extraJsonLd)}</script>` : ""}
-  `;
+    <title>${safeTitle}</title>
+  </head>`;
 
-  const html = template.replace(/<title>[\s\S]*?<\/title>/i, metaTags);
+  const html = template.replace(/<head>[\s\S]*?<\/head>/i, newHead);
   res.status(200).set({ "Content-Type": "text/html" }).end(html);
 }
 
