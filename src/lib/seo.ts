@@ -26,6 +26,10 @@ function setText(selector: string, attribute: "name" | "property", key: string, 
   ensureMeta(selector, attribute, key)?.setAttribute("content", value);
 }
 
+function removeMeta(selector: string): void {
+  document.head.querySelector(selector)?.remove();
+}
+
 function setLink(rel: string, href: string): void {
   let node = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
   if (!node) {
@@ -56,16 +60,21 @@ export interface PageMeta {
   description: string;
   path: string;
   image?: string;
-  type?: "website" | "article";
+  imageAlt?: string;
+  type?: "website" | "article" | "profile";
   article?: { publishedTime: string; author: string };
   robots?: string;
   jsonLd?: unknown;
 }
 
 export function applyPageMeta(meta: PageMeta): void {
-  const fullTitle = meta.title.endsWith(SITE_NAME) ? meta.title : `${meta.title} | ${SITE_NAME}`;
+  const fullTitle =
+    meta.title.startsWith(SITE_NAME) || meta.title.endsWith(SITE_NAME)
+      ? meta.title
+      : `${meta.title} | ${SITE_NAME}`;
   const url = `${SITE_URL}${meta.path}`;
   const image = meta.image || DEFAULT_IMAGE;
+  const imageAlt = meta.imageAlt || fullTitle;
   const description = meta.description || DEFAULT_DESCRIPTION;
 
   document.title = fullTitle;
@@ -75,13 +84,25 @@ export function applyPageMeta(meta: PageMeta): void {
   setText('meta[property="og:description"]', "property", "og:description", description);
   setText('meta[property="og:url"]', "property", "og:url", url);
   setText('meta[property="og:image"]', "property", "og:image", image);
+  setText('meta[property="og:image:alt"]', "property", "og:image:alt", imageAlt);
+  // Only the branded default card has known 1200×630 dimensions. Medium-hosted
+  // covers and avatars vary, so stale dimensions would be misleading.
+  if (image === DEFAULT_IMAGE) {
+    setText('meta[property="og:image:width"]', "property", "og:image:width", "1200");
+    setText('meta[property="og:image:height"]', "property", "og:image:height", "630");
+  } else {
+    removeMeta('meta[property="og:image:width"]');
+    removeMeta('meta[property="og:image:height"]');
+  }
   setText('meta[property="og:type"]', "property", "og:type", meta.type || "website");
   setText('meta[property="og:site_name"]', "property", "og:site_name", SITE_NAME);
+  setText('meta[property="og:locale"]', "property", "og:locale", "en_US");
 
   setText('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
   setText('meta[name="twitter:title"]', "name", "twitter:title", fullTitle);
   setText('meta[name="twitter:description"]', "name", "twitter:description", description);
   setText('meta[name="twitter:image"]', "name", "twitter:image", image);
+  setText('meta[name="twitter:image:alt"]', "name", "twitter:image:alt", imageAlt);
 
   if (meta.article) {
     setText('meta[name="author"]', "name", "author", meta.article.author);
@@ -91,6 +112,9 @@ export function applyPageMeta(meta: PageMeta): void {
       "article:published_time",
       meta.article.publishedTime,
     );
+  } else {
+    removeMeta('meta[name="author"]');
+    removeMeta('meta[property="article:published_time"]');
   }
 
   setText('meta[name="robots"]', "name", "robots", meta.robots || "index, follow");

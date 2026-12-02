@@ -158,6 +158,7 @@ export default function StoriesPage({
           <EmptyState onAction={reset} />
         ) : (
           <>
+            <h2 className="sr-only">Stories matching your filters</h2>
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {matches.slice(0, visible).map((match, index) => (
                 <Reveal

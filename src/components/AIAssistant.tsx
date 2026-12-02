@@ -260,18 +260,6 @@ export default function AIAssistant({
     setError(null);
   };
 
-  const deleteThread = (id: string) => {
-    setThreads((prev) => {
-      const next = prev.filter((t) => t.id !== id);
-      saveThreads(next);
-      return next;
-    });
-    if (activeId === id) {
-      setActiveId(null);
-      setMessages([{ role: "assistant", content: "Hi! I'm Ink Assistant." }]);
-    }
-  };
-
   const send = useCallback(
     async (rawText: string) => {
       const text = rawText.trim();
@@ -332,7 +320,7 @@ export default function AIAssistant({
           type="button"
           ref={launcherRef}
           onClick={() => setOpen(true)}
-          aria-label="Open Ink Assistant (Ctrl+K)"
+          aria-label="Open Ink Assistant — AI chat (Ctrl+K)"
           initial={{ opacity: 0, scale: 0.55, y: 14 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 420, damping: 22, mass: 0.85 }}

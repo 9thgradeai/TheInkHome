@@ -874,16 +874,16 @@ a {
 @keyframes constellation-rise {
   0% {
     transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
-    opacity: 0;
+    opacity: var(--opa, 0.9);
   }
   8% {
-    opacity: var(--opa, 0.4);
+    opacity: var(--opa, 0.9);
   }
   50% {
     transform: translate3d(var(--drift, 0vw), -55vh, 0) rotate(var(--rot, 0deg));
   }
   85% {
-    opacity: 0.3;
+    opacity: var(--opa, 0.9);
   }
   100% {
     transform: translate3d(calc(var(--drift, 0vw) * 1.4), -118vh, 0) rotate(var(--rot, 0deg));

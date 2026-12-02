@@ -101,7 +101,9 @@ export function usePublication(reloadKey = 0): PublicationState & { reload: () =
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
-    setLoading(stories.length === 0);
+    // The cache is either absent or non-empty, so this is equivalent to
+    // `stories.length === 0` without reading changing state inside the effect.
+    setLoading(cached.current === null);
 
     async function load() {
       try {

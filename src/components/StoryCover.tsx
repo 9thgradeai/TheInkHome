@@ -10,19 +10,48 @@ interface StoryCoverProps {
   priority?: boolean;
 }
 
-/** Build a responsive `srcset` for Unsplash covers (width overrides the base). */
+const MEDIUM_IMAGE_HOSTS = new Set(["cdn-images-1.medium.com", "miro.medium.com"]);
+const UNSPLASH_WIDTHS = [480, 768, 960, 1200, 1600, 2000];
+const MEDIUM_WIDTHS = [480, 768, 1024, 1400, 1600];
+
+/**
+ * Build a responsive, modern-format `srcset` for supported cover hosts.
+ * Medium's image CDN exposes an on-the-fly WebP transform; Unsplash accepts
+ * `w`/`fm`/`q` params. Unknown hosts fall back to the single original `src`.
+ */
 function buildCoverSrcSet(src: string): string | undefined {
   try {
     const url = new URL(src);
-    if (url.hostname !== "images.unsplash.com") return undefined;
-    const widths = [480, 768, 960, 1200, 1600];
-    return widths
-      .map((width) => {
+
+    if (url.hostname === "images.unsplash.com") {
+      return UNSPLASH_WIDTHS.map((width) => {
         const variant = new URL(url);
         variant.searchParams.set("w", String(width));
+        variant.searchParams.set("fm", "webp");
+        variant.searchParams.set("q", "75");
         return `${variant.toString()} ${width}w`;
-      })
-      .join(", ");
+      }).join(", ");
+    }
+
+    if (MEDIUM_IMAGE_HOSTS.has(url.hostname)) {
+      const id = url.pathname.split("/").filter(Boolean).pop();
+      if (!id) return undefined;
+      // `/max/1024/…` and `/v2/resize:fit:2000/…` both expose their cap.
+      const declared = Number(
+        url.pathname.match(/\/(?:max|resize:fit):?\/?(\d+)\//)?.[1] ?? NaN,
+      );
+      const maxWidth = Number.isFinite(declared) && declared > 0 ? declared : 1600;
+      const widths = MEDIUM_WIDTHS.filter((width) => width <= maxWidth);
+      if (widths.length === 0) widths.push(480);
+      return widths
+        .map(
+          (width) =>
+            `https://${url.hostname}/v2/resize:fit:${width}/format:webp/${id} ${width}w`,
+        )
+        .join(", ");
+    }
+
+    return undefined;
   } catch {
     return undefined;
   }
@@ -73,6 +102,8 @@ export default function StoryCover({
       alt={alt}
       srcSet={srcSet}
       sizes={resolvedSizes}
+      width={1200}
+      height={750}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       referrerPolicy="no-referrer"

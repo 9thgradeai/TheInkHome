@@ -46,7 +46,9 @@ export default function StoryConstellation({ stories }: { stories: Story[] }) {
       duration: 13 + rand() * 9,
       size: 10 + rand() * 7,
       drift: (rand() - 0.5) * 18,
-      opacity: 0.65 + rand() * 0.3,
+      // Decorative, aria-hidden ink. Keep a high floor so the words stay
+      // legible against the dark hero rather than dissolving into it.
+      opacity: 0.85 + rand() * 0.15,
       rotation: (rand() - 0.5) * 12,
     }));
   }, [words]);
@@ -79,9 +81,9 @@ export default function StoryConstellation({ stories }: { stories: Story[] }) {
       {fields.map((field, index) => {
         const palette = [
           "var(--accent)",
-          "#c0543a",
-          "#3a5a7a",
-          "#6a7a4a",
+          "#e3a184",
+          "#a8c8e8",
+          "#c4d99a",
           "var(--accent-ink)",
         ];
         const color = palette[index % palette.length];

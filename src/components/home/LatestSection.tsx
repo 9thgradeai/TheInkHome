@@ -56,8 +56,6 @@ export default function LatestSection({
     [stories, query, category],
   );
 
-  const isFiltering = query.trim().length > 0 || category !== "All";
-  const featured: typeof matches = [];
   const rest = matches;
 
   useEffect(() => setVisible(ROWS_PER_PAGE), [query, category]);

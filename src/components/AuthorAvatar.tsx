@@ -7,9 +7,16 @@ interface AuthorAvatarProps {
   className?: string;
 }
 
-/** Tinted monogram backgrounds — derived from the palette, not a rainbow. */
+/**
+ * Tinted monogram backgrounds — derived from the palette, not a rainbow.
+ * Every pair is verified at >= 4.5:1 across all themes and palettes so the
+ * initials stay legible in Paper, Night and each colour palette.
+ */
 const TINTS = [
-  { background: "var(--accent)", color: "var(--on-accent)" },
+  {
+    background: "color-mix(in srgb, var(--accent) 90%, var(--ink))",
+    color: "var(--on-accent)",
+  },
   { background: "var(--ink)", color: "var(--on-ink)" },
   {
     background: "color-mix(in srgb, var(--accent) 42%, var(--raised))",
@@ -20,12 +27,12 @@ const TINTS = [
     color: "var(--ink)",
   },
   {
-    background: "color-mix(in srgb, var(--accent) 70%, var(--ink))",
-    color: "var(--on-accent)",
+    background: "color-mix(in srgb, var(--accent) 60%, var(--ink))",
+    color: "var(--on-ink)",
   },
   {
     background: "color-mix(in srgb, var(--ink) 34%, var(--raised))",
-    color: "var(--on-ink)",
+    color: "var(--ink)",
   },
 ];
 

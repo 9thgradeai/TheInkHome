@@ -3,9 +3,11 @@ import { Analytics } from "@vercel/analytics/react";
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "motion/react";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
+import CookieConsent from "./components/CookieConsent";
 import { RouterProvider, usePath, useRouter } from "./router";
 import { usePublication } from "./lib/usePublication";
 import { applyHomeMeta, applyPageMeta, SITE_META } from "./lib/seo";
+import { CONSENT_CHANGE_EVENT, readConsent, type ConsentPreferences } from "./lib/consent";
 import { EASE } from "./lib/motion";
 import type { Story } from "./types";
 
@@ -114,15 +116,22 @@ function ReadingProgress({ active }: { active: boolean }) {
 }
 
 function AppShell() {
-  const { path, navigate } = useRouter();
+  const { path } = useRouter();
   const currentPath = usePath();
   const { stories, about, loading, error, live, reload } = usePublication();
 
   const [liked, setLikedList] = useState<string[]>(() => readList(LIKED_KEY));
   const [saved, setSavedList] = useState<string[]>(() => readList(SAVED_KEY));
+  const [consent, setConsent] = useState<ConsentPreferences | null>(() => readConsent());
 
   useEffect(() => writeList(LIKED_KEY, liked), [liked]);
   useEffect(() => writeList(SAVED_KEY, saved), [saved]);
+
+  useEffect(() => {
+    const onChange = () => setConsent(readConsent());
+    window.addEventListener(CONSENT_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(CONSENT_CHANGE_EVENT, onChange);
+  }, []);
 
   const toggle = (setter: React.Dispatch<React.SetStateAction<string[]>>) => (slug: string) =>
     setter((current) =>
@@ -199,6 +208,7 @@ function AppShell() {
         description: activeStory.description || "A story from The Ink Home on Medium.",
         path: `/story/${encodeURIComponent(activeStory.slug)}`,
         image: activeStory.cover || SITE_META.defaultImage,
+        imageAlt: activeStory.cover ? `Cover image for “${activeStory.title}”` : undefined,
         type: "article",
         article: { publishedTime: activeStory.pubDate, author: activeStory.author },
         jsonLd: [
@@ -237,7 +247,7 @@ function AppShell() {
       return;
     }
 
-    const staticMeta: Record<string, { title: string; description: string }> = {
+    const staticMeta: Record<string, { title: string; description: string; robots?: string }> = {
       "/stories": {
         title: "Stories",
         description:
@@ -251,13 +261,19 @@ function AppShell() {
         title: "About",
         description: "What The Ink Home publishes, who edits it, and how to submit your writing.",
       },
+      "/contact": {
+        title: "Contact",
+        description: "Pitch a story, send a correction, or say hello to the editors of The Ink Home.",
+      },
       "/desk": {
         title: "The Desk",
         description: "A local-first drafting space for preparing work before it goes out.",
+        robots: "noindex, follow",
       },
       "/saved": {
         title: "Reading list",
         description: "Stories you saved or liked, kept on this device.",
+        robots: "noindex, follow",
       },
       "/privacy": { title: "Privacy", description: "How The Ink Home handles your data." },
       "/terms": { title: "Terms", description: "Terms of use for The Ink Home." },
@@ -268,17 +284,63 @@ function AppShell() {
     };
 
     const meta = staticMeta[currentPath];
-    if (meta) applyPageMeta({ ...meta, path: currentPath });
-    else if (currentPath === "/") applyHomeMeta();
-    else if (!currentPath.startsWith("/writer/")) {
-      applyPageMeta({
-        title: "Page not found",
-        description: "This page is not part of The Ink Home.",
-        path: currentPath,
-        robots: "noindex, follow",
-      });
+    if (meta) {
+      applyPageMeta({ ...meta, path: currentPath });
+      return;
     }
-  }, [activeStory, currentPath]);
+    if (currentPath === "/") {
+      applyHomeMeta();
+      return;
+    }
+    if (authorSlug && authorPerson) {
+      applyPageMeta({
+        title: `${authorPerson.name} — Writer at The Ink Home`,
+        description:
+          authorPerson.bio || `Stories by ${authorPerson.name} published in The Ink Home.`,
+        path: currentPath,
+        image: authorPerson.avatar || SITE_META.defaultImage,
+        imageAlt: authorPerson.avatar ? `Portrait of ${authorPerson.name}` : undefined,
+        type: "profile",
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: authorPerson.name,
+            description: authorPerson.bio || undefined,
+            image: authorPerson.avatar || undefined,
+            url: `${SITE_META.siteUrl}${currentPath}`,
+            worksFor: { "@type": "Organization", name: SITE_META.siteName },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: SITE_META.siteUrl },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Writers",
+                item: `${SITE_META.siteUrl}/writers`,
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: authorPerson.name,
+                item: `${SITE_META.siteUrl}${currentPath}`,
+              },
+            ],
+          },
+        ],
+      });
+      return;
+    }
+    applyPageMeta({
+      title: "Page not found",
+      description: "This page is not part of The Ink Home.",
+      path: currentPath,
+      robots: "noindex, follow",
+    });
+  }, [activeStory, currentPath, authorSlug, authorPerson]);
 
   const pageContext = activeStory
     ? "reading"
@@ -290,7 +352,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <Analytics />
+      {consent?.analytics ? <Analytics /> : null}
       <RouteSweep />
       <SiteHeader />
 
@@ -300,7 +362,10 @@ function AppShell() {
 
       <ReadingProgress active={Boolean(activeStory)} />
 
-      <main id="main">
+      {/* Reserve the first viewport while the archive loads. Without this the
+          footer briefly sits above the fold and then jumps by a full page when
+          story content arrives, which is the site's largest layout shift. */}
+      <main id="main" className="min-h-[100svh]">
         <AnimatePresence mode="wait" initial={false}>
           <div key={activeStory ? `story:${activeStory.slug}` : currentPath}>
             {activeStory ? (
@@ -394,6 +459,7 @@ function AppShell() {
       </main>
 
       <SiteFooter />
+      <CookieConsent />
     </div>
   );
 }

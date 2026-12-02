@@ -2,6 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { Rss } from "lucide-react";
 import { Logo } from "./Logo";
 import { useNavigate } from "../router";
+import { openConsentPreferences } from "../lib/consent";
 import { useRef } from "react";
 import Reveal from "./ui/Reveal";
 
@@ -150,6 +151,13 @@ export default function SiteFooter() {
                 {item.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={openConsentPreferences}
+              className="transition-colors hover:text-ink"
+            >
+              Cookie preferences
+            </button>
           </nav>
         </div>
       </motion.div>

@@ -63,13 +63,25 @@ export default function ReadingPage({
     const raw =
       story.content ||
       `<p>${story.description || "This story is available in full on Medium."}</p>`;
-    const clean = DOMPurify.sanitize(raw, {
+    // Strip Medium's read-tracking pixel from the raw string first: assigning
+    // it to a detached element would still start the request before we could
+    // remove the node, and the CSP correctly blocks that origin.
+    const withoutTracking = raw.replace(
+      /<img\b[^>]*\bsrc=["']https:\/\/medium\.com\/_\/stat[^"']*["'][^>]*>/gi,
+      "",
+    );
+    const clean = DOMPurify.sanitize(withoutTracking, {
       ADD_TAGS: ["iframe"],
       ADD_ATTR: ["target", "allowfullscreen", "frameborder", "allow", "scrolling"],
     });
 
     const wrapper = document.createElement("div");
     wrapper.innerHTML = clean;
+
+    // Medium appends a 1×1 read-tracking pixel to every RSS body. It is not
+    // content, and letting it fire would both leak reader activity and trip
+    // the site's CSP, so remove it before the article reaches the DOM.
+    wrapper.querySelectorAll('img[src*="medium.com/_/stat"]').forEach((pixel) => pixel.remove());
 
     const firstImage = wrapper.querySelector("img");
     if (firstImage && story.cover && firstImage.getAttribute("src") === story.cover) {
@@ -79,6 +91,29 @@ export default function ReadingPage({
     wrapper.querySelectorAll("img").forEach((image) => {
       image.setAttribute("loading", "lazy");
       image.setAttribute("decoding", "async");
+      // Medium's feed markup omits intrinsic dimensions. Reserve a stable box
+      // so lazy figures do not pop the page as they arrive; CSS keeps the real
+      // aspect ratio once the file loads.
+      if (!image.getAttribute("width")) image.setAttribute("width", "1600");
+      if (!image.getAttribute("height")) image.setAttribute("height", "900");
+    });
+
+    // Medium authors can start a section at h3 with no h2 between the article
+    // title and that heading. Normalise the sequence so screen-reader heading
+    // navigation never skips a level.
+    let previousLevel = 1; // the article <h1> lives outside this HTML
+    wrapper.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
+      const level = Number(heading.tagName.slice(1));
+      const safeLevel = Math.min(6, Math.max(2, Math.min(level, previousLevel + 1)));
+      if (safeLevel !== level) {
+        const replacement = document.createElement(`h${safeLevel}`);
+        for (const attribute of Array.from(heading.attributes)) {
+          replacement.setAttribute(attribute.name, attribute.value);
+        }
+        replacement.innerHTML = heading.innerHTML;
+        heading.replaceWith(replacement);
+      }
+      previousLevel = safeLevel;
     });
 
     return wrapper.innerHTML.replace(/<a /g, '<a target="_blank" rel="noopener noreferrer" ');

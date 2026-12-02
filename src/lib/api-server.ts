@@ -24,10 +24,10 @@ const REDIS_CACHE_KEY = "publication:stories:v1";
 const SNAPSHOT_RETRY_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
 const RSS2JSON_TIMEOUT_MS = 8000;
-const TAG_FEED_TIMEOUT_MS = 6000;
+const TAG_FEED_TIMEOUT_MS = 10000;
 const MAX_TAG_FEEDS = 10;
-const TAG_CONCURRENCY = 4;
-const TAG_DELAY_MS = 150;
+const TAG_CONCURRENCY = 8;
+const TAG_DELAY_MS = 50;
 
 // Vercel freezes a function as soon as the response is sent, so fire-and-forget
 // work does not reliably finish there. On serverless we await enrichment within
@@ -269,8 +269,14 @@ async function fetchTagFeeds(mainStories: Story[]): Promise<Story[]> {
         tags,
         TAG_CONCURRENCY,
         async (tag) => {
+          const url = `${PUBLICATION_FEED}/tagged/${encodeURIComponent(tag)}`;
+          const direct = await fetchDirect(url);
+          if (direct.length > 0) return direct;
+          // Medium rate-limits (429) bursts from shared hosting IPs. The
+          // rss2json mirror still returns tag feeds, so the archive can be
+          // completed instead of silently collapsing to the latest 10.
           try {
-            return await fetchDirect(`${PUBLICATION_FEED}/tagged/${encodeURIComponent(tag)}`);
+            return await fetchViaRss2Json(url);
           } catch {
             return [] as Story[];
           }
@@ -312,7 +318,7 @@ function lastKnownGood(source: string): CacheEntry | null {
   return { stories: bundled, fetchedAt: Date.now(), source };
 }
 
-async function loadFeed(): Promise<CacheEntry> {
+async function loadFeed(awaitEnrichment = false): Promise<CacheEntry> {
   let direct: Story[] = [];
   try {
     direct = await fetchDirect(PUBLICATION_FEED);
@@ -321,9 +327,10 @@ async function loadFeed(): Promise<CacheEntry> {
   }
 
   if (direct.length > 0) {
-    if (IS_SERVERLESS) {
+    if (IS_SERVERLESS || awaitEnrichment) {
       // Await enrichment within a bounded budget so cold serverless responses
-      // still surface the full archive rather than only the latest 10 items.
+      // (and build-time prerendering) still surface the full archive rather
+      // than only the latest 10 items.
       const tagged = await fetchTagFeeds(direct);
       return { stories: normalize([...direct, ...tagged]), fetchedAt: Date.now(), source: "medium-rss" };
     }
@@ -340,6 +347,14 @@ async function loadFeed(): Promise<CacheEntry> {
   try {
     const viaProxy = await fetchViaRss2Json(PUBLICATION_FEED);
     if (viaProxy.length > 0) {
+      if (IS_SERVERLESS || awaitEnrichment) {
+        const tagged = await fetchTagFeeds(viaProxy);
+        return {
+          stories: normalize([...viaProxy, ...tagged]),
+          fetchedAt: Date.now(),
+          source: "rss2json",
+        };
+      }
       return { stories: normalize(viaProxy), fetchedAt: Date.now(), source: "rss2json" };
     }
   } catch {
@@ -360,7 +375,9 @@ async function loadFeed(): Promise<CacheEntry> {
  * Returns the publication stories, using a per-process TTL cache and
  * request de-duplication so concurrent callers only trigger one fetch.
  */
-export async function getPublicationStories(options: { force?: boolean } = {}): Promise<{
+export async function getPublicationStories(
+  options: { force?: boolean; awaitEnrichment?: boolean } = {},
+): Promise<{
   stories: Story[];
   source: string;
 }> {
@@ -380,7 +397,7 @@ export async function getPublicationStories(options: { force?: boolean } = {}): 
   }
 
   if (!inFlight) {
-    inFlight = loadFeed()
+    inFlight = loadFeed(options.awaitEnrichment)
       .then((entry) => {
         if (entry.stories.length > 0) {
           // A snapshot is a safety net, not fresh content: retry the live feed

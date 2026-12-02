@@ -19,8 +19,6 @@ interface MastheadProps {
  * Typography carries this band — no decorative canvas, no gradient headline.
  */
 export default function Masthead({
-  storyCount,
-  contributorCount,
   loading,
   stories = [],
 }: MastheadProps) {

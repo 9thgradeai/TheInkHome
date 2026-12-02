@@ -24,7 +24,7 @@ const TOPICS = [
   "Personal stories",
 ];
 
-export default function AboutPage({ about, storyCount, contributorCount, stories = [] }: AboutPageProps) {
+export default function AboutPage({ about, contributorCount, stories = [] }: AboutPageProps) {
   const navigate = useNavigate();
 
   return (

@@ -15,17 +15,17 @@ export function Logo({ compact = false, className = "", size = 36 }: LogoProps) 
     <button
       type="button"
       onClick={() => navigate("/")}
-      aria-label="The Ink Home — home"
+      aria-label={compact ? "The Ink Home — home" : undefined}
       className={`group flex items-center gap-3 text-left ${className}`}
     >
       <img
-        src="/assets/The_Ink_Home.webp"
+        src="/assets/logo-96.webp"
         alt=""
         aria-hidden="true"
         width={size}
         height={size}
         decoding="async"
-        className="h-9 w-9 shrink-0 rounded-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+        className="shrink-0 rounded-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
         style={{ width: size, height: size }}
       />
       {!compact && (
